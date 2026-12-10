@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-071911-5519-AnticoherenceFidelityMonotonicity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $N\\ge 1$, identify the spin-$N/2$ space $\\mathcal H_{N/2}$ with the symmetric subspace of $N$ qubits. For every integer $1\\le t\\le N$ and every density operator $\\rho$ on $\\mathcal H_{N/2}$, write $\\rho_S$ for its embedded state and $\\rho_t=\\operatorname{Tr}_{N-t}(\\rho_S)$ for the partial trace over $N-t$ qubits. View $\\rho_t$ as an operator on the symmetric $t$-qubit space $\\mathcal H_{t/2}$. Let $M_t=I_{t+1}/(t+1)$ be the maximally mixed state on that space. With the squared Uhlmann fidelity $F$ of Eq. (25), the total anticoherence candidate of Eq. (26) is\n$$\n\\mathcal A_t^{T,F}(\\rho)\n=\\frac{(t+1)F(\\rho_t,M_t)-1}{t}\n=\\frac{(\\operatorname{Tr}\\sqrt{\\rho_t})^2-1}{t}.\n$$\nDoes every $\\mathrm{SU}(2)$-covariant quantum channel $\\Phi$ on $\\mathcal H_{N/2}$ satisfy axiom $(\\mathrm{T4})$ for every such $N$, $t$, and $\\rho$?\n$$\n\\mathcal A_t^{T,F}(\\Phi(\\rho))\\ge \\mathcal A_t^{T,F}(\\rho).\n$$",
+          "title": "Monotonicity of fidelity-based total anticoherence",
+          "value": "Axiom $(\\mathrm{T4})$ decides whether rotationally covariant noise on the full spin system can decrease its fidelity-based total anticoherence as measured on the retained qubits."
+        },
+        "zh": {
+          "statement": "对每个整数 $N\\ge 1$，将自旋为 $N/2$ 的空间 $\\mathcal H_{N/2}$ 与 $N$ 个量子比特的对称子空间等同。对每个整数 $1\\le t\\le N$ 及 $\\mathcal H_{N/2}$ 上的每个密度算符 $\\rho$，记 $\\rho_S$ 为其嵌入态，记 $\\rho_t=\\operatorname{Tr}_{N-t}(\\rho_S)$ 为对 $N-t$ 个量子比特取偏迹所得的约化态，并将 $\\rho_t$ 视为 $t$ 个量子比特的对称子空间 $\\mathcal H_{t/2}$ 上的算符。记 $M_t=I_{t+1}/(t+1)$ 为该空间上的最大混合态。记 $F$ 为式 (25) 中采用平方约定的 Uhlmann 保真度。式 (26) 的总反相干性候选量为\n$$\n\\mathcal A_t^{T,F}(\\rho)\n=\\frac{(t+1)F(\\rho_t,M_t)-1}{t}\n=\\frac{(\\operatorname{Tr}\\sqrt{\\rho_t})^2-1}{t}.\n$$\n对于所有上述 $N$、$t$ 和 $\\rho$，$\\mathcal H_{N/2}$ 上的每个 $\\mathrm{SU}(2)$ 协变量子信道 $\\Phi$ 是否都满足公理 $(\\mathrm{T4})$？\n$$\n\\mathcal A_t^{T,F}(\\Phi(\\rho))\\ge \\mathcal A_t^{T,F}(\\rho).\n$$",
+          "title": "基于保真度的总反相干性是否单调",
+          "value": "公理 $(\\mathrm{T4})$ 所问的是，在整个自旋系统上施加旋转协变噪声，能否降低由保留的量子比特算得的、基于保真度的总反相干性。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jérôme Denis",
+          "Tara Lacaille",
+          "John Martin",
+          "Eduardo Serrano-Ensástiga"
+        ],
+        "locator": "§ III.A.3, printed and PDF p. 6, left column, the paragraph containing “Concerning axiom” after Eqs. (26)–(28), where the authors discuss $(\\mathrm{T4})$. Equation (25) on p. 5 defines the fidelity.\n\n印刷页和 PDF 第 6 页，第 III.A.3 节左栏，式 (26)–(28) 后含有 “Concerning axiom” 并讨论 $(\\mathrm{T4})$ 的段落。第 5 页式 (25) 定义保真度。",
+        "path": "README.md",
+        "prior_credit": "Denis, Lacaille, Martin, and Serrano-Ensástiga defined the fidelity-based total candidate in Eq. (26) and established $(\\mathrm{T1})$–$(\\mathrm{T3})$ for it in Proposition 7 and Appendix A.7. They reported numerical evidence for $(\\mathrm{T4})$ and left it open.\n\nDenis、Lacaille、Martin 和 Serrano-Ensástiga 在式 (26) 定义基于保真度的总反相干性候选量，并在命题 7 及附录 A.7 证明该量满足 $(\\mathrm{T1})$–$(\\mathrm{T3})$。作者给出支持 $(\\mathrm{T4})$ 的数值证据，并明确留下该问题。",
+        "revision": "6e82731b8703906d197b7f413bdfc1a444dc0abf",
+        "sha256": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a"
+      },
+      "state": "preparing",
+      "target_digest": "718d6d75221c48396d6d7c230891263e2c61548e059c03c971e1519a5f9cf85d"
+    }
+  }
 }
