@@ -1,0 +1,108 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every integer $N\\ge 1$, identify the spin-$N/2$ space $\\mathcal H_{N/2}$ with the symmetric subspace of $N$ qubits.",
+      "id": "spin-domain",
+      "lean_fragment": "noncomputable def FidelityAnticoherence.dickeIsometry (n : ℕ) :\n    Matrix (Fin n → Fin 2) (Fin (n + 1)) ℂ :=\n  fun x r => if (∑ k, (x k).val) = r.val then\n    (Real.sqrt (n.choose r.val : ℝ) : ℂ)⁻¹ else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer $1\\le t\\le N$ and every density operator $\\rho$ on $\\mathcal H_{N/2}$, write $\\rho_S$ for its embedded state and $\\rho_t=\\operatorname{Tr}_{N-t}(\\rho_S)$ for the partial trace over $N-t$ qubits. View $\\rho_t$ as an operator on the symmetric $t$-qubit space $\\mathcal H_{t/2}$.",
+      "id": "state-reduction",
+      "lean_fragment": "noncomputable def FidelityAnticoherence.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\nnoncomputable def FidelityAnticoherence.reducedState {n : ℕ} (t : ℕ)\n    (ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) : Matrix (Fin (t + 1)) (Fin (t + 1)) ℂ :=\n  if ht : t ≤ n then\n    let e : (Fin t → Fin 2) × (Fin (n - t) → Fin 2) ≃ (Fin n → Fin 2) :=\n      (Fin.appendEquiv t (n - t)).trans\n        (Equiv.cast (congrArg (fun m => Fin m → Fin 2) (Nat.add_sub_of_le ht)))\n    (FidelityAnticoherence.dickeIsometry t)ᴴ *\n      FidelityAnticoherence.partialTraceRight\n        ((FidelityAnticoherence.dickeIsometry n * ρ * (FidelityAnticoherence.dickeIsometry n)ᴴ).submatrix e e) *\n      FidelityAnticoherence.dickeIsometry t\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $M_t=I_{t+1}/(t+1)$ be the maximally mixed state on that space. With the squared Uhlmann fidelity $F$ of Eq. (25), the total anticoherence candidate of Eq. (26) is\n$$\n\\mathcal A_t^{T,F}(\\rho)\n=\\frac{(t+1)F(\\rho_t,M_t)-1}{t}\n=\\frac{(\\operatorname{Tr}\\sqrt{\\rho_t})^2-1}{t}.\n$$",
+      "id": "fidelity-candidate",
+      "lean_fragment": "noncomputable def FidelityAnticoherence.anticoherence {n : ℕ} (t : ℕ)\n    (ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) : ℝ :=\n  open Classical MatrixOrder in\n  let traceSqrt := Complex.re (CFC.sqrt (FidelityAnticoherence.reducedState t ρ)).trace\n  (traceSqrt ^ 2 - 1) / (t : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A density operator is a positive semidefinite operator of trace one. The square root $\\sqrt{\\rho_t}$ is its positive semidefinite matrix square root.",
+      "id": "density-operator",
+      "lean_fragment": "ρ.PosSemidef → ρ.trace = 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The channel $\\Phi$ is complex-linear, completely positive, and trace-preserving on the operators on $\\mathcal H_{N/2}$. For every $u\\in\\mathrm{SU}(2)$, let $U_N(u)$ be the restriction of $u^{\\otimes N}$ to the symmetric subspace. Covariance means that for every such $u$ and every operator $X$ on $\\mathcal H_{N/2}$,\n$$\n\\Phi\\bigl(U_N(u)XU_N(u)^\\dagger\\bigr)=U_N(u)\\Phi(X)U_N(u)^\\dagger.\n$$",
+      "id": "covariant-channel",
+      "lean_fragment": "def FidelityAnticoherence.IsCovariantChannel {n : ℕ}\n    (φ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₗ[ℂ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) : Prop :=\n  (∀ k : ℕ, ∀ ⦃x : Matrix (Fin (n + 1) × Fin k) (Fin (n + 1) × Fin k) ℂ⦄, x.PosSemidef →\n    (FidelityAnticoherence.kron φ (LinearMap.id : Matrix (Fin k) (Fin k) ℂ →ₗ[ℂ]\n      Matrix (Fin k) (Fin k) ℂ) x).PosSemidef) ∧\n  (∀ x, (φ x).trace = x.trace) ∧\n  ∀ (u : Matrix.specialUnitaryGroup (Fin 2) ℂ)\n    (x : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ),\n    φ (FidelityAnticoherence.spinAction n u * x * (FidelityAnticoherence.spinAction n u)ᴴ) =\n      FidelityAnticoherence.spinAction n u * φ x * (FidelityAnticoherence.spinAction n u)ᴴ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every $\\mathrm{SU}(2)$-covariant quantum channel $\\Phi$ on $\\mathcal H_{N/2}$ satisfy axiom $(\\mathrm{T4})$ for every such $N$, $t$, and $\\rho$?\n$$\n\\mathcal A_t^{T,F}(\\Phi(\\rho))\\ge \\mathcal A_t^{T,F}(\\rho).\n$$",
+      "id": "T4-monotonicity",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ t : ℕ, 1 ≤ t → t ≤ n →\n    ∀ φ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₗ[ℂ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ,\n      FidelityAnticoherence.IsCovariantChannel φ →\n    ∀ ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ,\n      ρ.PosSemidef → ρ.trace = 1 →\n        FidelityAnticoherence.anticoherence t ρ ≤ FidelityAnticoherence.anticoherence t (φ ρ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6e82731b8703906d197b7f413bdfc1a444dc0abf",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean target expresses the full universal (T4) question through normalized Dicke coordinates, qubit partial trace, positive matrix square root and the complete positivity, trace preservation and SU(2) covariance of the full channel. A proof or disproof of this fixed proposition would resolve the stated question.",
+      "credit": "Jérôme Denis, Tara Lacaille, John Martin and Eduardo Serrano-Ensástiga formulate the candidate and the open monotonicity question in arXiv:2605.29436v1, § III.A.3, Eq. (26) and the subsequent discussion on p. 6. Proposition 7 and Appendix A.7 give the stated total properties (T1)–(T3) and report numerical evidence for (T4). The target comments acknowledge the related trace-distance definitions and Alex Meiburg’s Physlib tensor-map construction via TrureTuring.",
+      "motivation": "Total anticoherence quantifies isotropy of a spin state at a chosen order, regardless of whether the isotropy arises from quantum correlations or classical mixing. Axiom (T4) asks whether SU(2)-covariant noise on the full spin sector can lower the fidelity-based isotropy of the retained qubits. The paper notes that the induced reduced transformation need not be a channel on the whole reduced state space.",
+      "statement": "For every integer $N\\ge 1$, identify the spin-$N/2$ space $\\mathcal H_{N/2}$ with the symmetric subspace of $N$ qubits. For every integer $1\\le t\\le N$ and every density operator $\\rho$ on $\\mathcal H_{N/2}$, write $\\rho_S$ for its embedded state and $\\rho_t=\\operatorname{Tr}_{N-t}(\\rho_S)$ for the partial trace over $N-t$ qubits. View $\\rho_t$ as an operator on the symmetric $t$-qubit space $\\mathcal H_{t/2}$. Let $M_t=I_{t+1}/(t+1)$ be the maximally mixed state on that space. With the squared Uhlmann fidelity $F$ of Eq. (25), the total anticoherence candidate of Eq. (26) is\n$$\n\\mathcal A_t^{T,F}(\\rho)\n=\\frac{(t+1)F(\\rho_t,M_t)-1}{t}\n=\\frac{(\\operatorname{Tr}\\sqrt{\\rho_t})^2-1}{t}.\n$$\nDoes every $\\mathrm{SU}(2)$-covariant quantum channel $\\Phi$ on $\\mathcal H_{N/2}$ satisfy axiom $(\\mathrm{T4})$ for every such $N$, $t$, and $\\rho$?\n$$\n\\mathcal A_t^{T,F}(\\Phi(\\rho))\\ge \\mathcal A_t^{T,F}(\\rho).\n$$",
+      "title": "Monotonicity of fidelity-based total anticoherence"
+    },
+    "zh": {
+      "contribution": "冻结目标用归一化 Dicke 坐标、偏迹、半正定矩阵平方根以及全自旋扇区信道的完全正性、保迹性和协变性表达全部量词的公理 (T4)。证明该固定命题或其否定即可回答论文中这一开放问题。",
+      "credit": "Jérôme Denis、Tara Lacaille、John Martin 和 Eduardo Serrano-Ensástiga 在 arXiv:2605.29436v1 第 III.A.3 节式 (26) 后第 6 页提出该问题。命题 7 和附录 A.7 证明总候选量满足 (T1)–(T3)，对 (T4) 给出数值证据。冻结 Lean 的注释注明相关迹距离题的定义，并归功于 Alex Meiburg 经 TrureTuring 引用的 Physlib 张量映射实现。",
+      "motivation": "总反相干性刻画自旋态给定阶数的各向同性，涵盖量子关联和经典混合两种来源。公理 (T4) 要求整个自旋扇区上的旋转协变噪声不能降低由保留量子比特计算的保真度候选量。论文指出，诱导的约化变换未必是在整个约化态空间上的量子信道，因此需要解决这一单调性问题。",
+      "statement": "对每个整数 $N\\ge 1$，将自旋为 $N/2$ 的空间 $\\mathcal H_{N/2}$ 与 $N$ 个量子比特的对称子空间等同。对每个整数 $1\\le t\\le N$ 及 $\\mathcal H_{N/2}$ 上的每个密度算符 $\\rho$，记 $\\rho_S$ 为其嵌入态，记 $\\rho_t=\\operatorname{Tr}_{N-t}(\\rho_S)$ 为对 $N-t$ 个量子比特取偏迹所得的约化态，并将 $\\rho_t$ 视为 $t$ 个量子比特的对称子空间 $\\mathcal H_{t/2}$ 上的算符。记 $M_t=I_{t+1}/(t+1)$ 为该空间上的最大混合态。记 $F$ 为式 (25) 中采用平方约定的 Uhlmann 保真度。式 (26) 的总反相干性候选量为\n$$\n\\mathcal A_t^{T,F}(\\rho)\n=\\frac{(t+1)F(\\rho_t,M_t)-1}{t}\n=\\frac{(\\operatorname{Tr}\\sqrt{\\rho_t})^2-1}{t}.\n$$\n对于所有上述 $N$、$t$ 和 $\\rho$，$\\mathcal H_{N/2}$ 上的每个 $\\mathrm{SU}(2)$ 协变量子信道 $\\Phi$ 是否都满足公理 $(\\mathrm{T4})$？\n$$\n\\mathcal A_t^{T,F}(\\Phi(\\rho))\\ge \\mathcal A_t^{T,F}(\\rho).\n$$",
+      "title": "基于保真度的总反相干性是否单调"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-071911-5519-AnticoherenceFidelityMonotonicity",
+  "review_scope": {
+    "boundary_cases": "The positive orders t = 1 and t = N are included. Rank-deficient density operators and pure as well as mixed states are included. The t > N fallback and t = 0 are outside the quantified domain.",
+    "correspondence": {
+      "conclusion": "The candidate is non-decreasing under every admitted channel, by the Lean inequality from the input candidate to the output candidate at the same t.",
+      "correspondence": "The README clauses anchor both the statement and assumptions exactly in the frozen bytes. The Dicke basis realizes the spin representation, and covariance for all matrices is equivalent to covariance for density operators by complex linearity.",
+      "definitions": "Eq. (1) defines the symmetric reduction and Eq. (25) gives squared fidelity to the reduced maximally mixed state. Eq. (26) gives the affine rescaling implemented via CFC.sqrt and the real trace.",
+      "hypotheses": "Definition 2 and Eqs. (7)–(8) impose covariant CPTP channels on the fixed spin-j sector and arbitrary density inputs. Footnote 2 gives 1 ≤ t ≤ N for mixed-state settings.",
+      "reviewer": "site-review-Uden43zQWD2Ut-shm-8FW760URVoCirmcTL1WuzbpyI",
+      "scope": "The question concerns the full total fidelity candidate and every admissible mixed-state order. The paper distinguishes it from the trace-distance question and the convex-roof quantum construction.",
+      "source_statement": "arXiv:2605.29436v1 § III.A.3 on p. 6 after Eq. (26) asks about (T4) for this candidate, as repeated in Proposition 7 on p. 7 and § VI on p. 14."
+    },
+    "dependencies": "The formal definitions use Mathlib matrices, linear maps, positive semidefiniteness, finite tensor product bases, and matrix continuous functional calculus. The source is the frozen arXiv v1 text and the same frozen README and Target.lean revision.",
+    "domains": "Positive integral N = 2j, all natural t in [1,N], complex matrices on the dimension-N+1 spin sector, and the dimension-t+1 symmetric reduced sector. Channels are complex-linear CPTP maps covariant under every single-qubit SU(2) rotation in its spin representation.",
+    "nonvacuity": "Every admissible sector has the normalized identity state and the identity channel. The numerator uses the positive square root of the reduction and denominator t is strictly positive.",
+    "preparer": "site-publication-6e82731b8703906d197b7f413bdfc1a444dc0abf",
+    "reviewer": "site-review-Uden43zQWD2Ut-shm-8FW760URVoCirmcTL1WuzbpyI",
+    "source_sha256": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a",
+    "target_digest": "718d6d75221c48396d6d7c230891263e2c61548e059c03c971e1519a5f9cf85d"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jérôme Denis",
+      "Tara Lacaille",
+      "John Martin",
+      "Eduardo Serrano-Ensástiga"
+    ],
+    "locator": "§ III.A.3, printed and PDF p. 6, left column, the paragraph containing “Concerning axiom” after Eqs. (26)–(28), where the authors discuss $(\\mathrm{T4})$. Equation (25) on p. 5 defines the fidelity.\n\n印刷页和 PDF 第 6 页，第 III.A.3 节左栏，式 (26)–(28) 后含有 “Concerning axiom” 并讨论 $(\\mathrm{T4})$ 的段落。第 5 页式 (25) 定义保真度。",
+    "path": "README.md",
+    "prior_credit": "Denis, Lacaille, Martin, and Serrano-Ensástiga defined the fidelity-based total candidate in Eq. (26) and established $(\\mathrm{T1})$–$(\\mathrm{T3})$ for it in Proposition 7 and Appendix A.7. They reported numerical evidence for $(\\mathrm{T4})$ and left it open.\n\nDenis、Lacaille、Martin 和 Serrano-Ensástiga 在式 (26) 定义基于保真度的总反相干性候选量，并在命题 7 及附录 A.7 证明该量满足 $(\\mathrm{T1})$–$(\\mathrm{T3})$。作者给出支持 $(\\mathrm{T4})$ 的数值证据，并明确留下该问题。",
+    "revision": "6e82731b8703906d197b7f413bdfc1a444dc0abf",
+    "sha256": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a"
+  },
+  "source_digest": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a",
+  "sources": {
+    "README.md": {
+      "sha256": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators ComplexOrder MatrixOrder\n\n-- The spin action, reduction, and channel definitions follow the trace-distance target\n-- aligned with the TrureTuring module AnticoherenceTraceDistanceRefutation.\n\nnoncomputable def FidelityAnticoherence.dickeIsometry (n : ℕ) :\n    Matrix (Fin n → Fin 2) (Fin (n + 1)) ℂ :=\n  fun x r => if (∑ k, (x k).val) = r.val then\n    (Real.sqrt (n.choose r.val : ℝ) : ℂ)⁻¹ else 0\n\ndef FidelityAnticoherence.tensorOp {n : ℕ} (M : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, M i (x i) (y i)\n\nnoncomputable def FidelityAnticoherence.spinAction (n : ℕ)\n    (u : Matrix.specialUnitaryGroup (Fin 2) ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=\n  (FidelityAnticoherence.dickeIsometry n)ᴴ *\n    FidelityAnticoherence.tensorOp (fun _ : Fin n => u.val) *\n    FidelityAnticoherence.dickeIsometry n\n\nnoncomputable def FidelityAnticoherence.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\nnoncomputable def FidelityAnticoherence.reducedState {n : ℕ} (t : ℕ)\n    (ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) : Matrix (Fin (t + 1)) (Fin (t + 1)) ℂ :=\n  if ht : t ≤ n then\n    let e : (Fin t → Fin 2) × (Fin (n - t) → Fin 2) ≃ (Fin n → Fin 2) :=\n      (Fin.appendEquiv t (n - t)).trans\n        (Equiv.cast (congrArg (fun m => Fin m → Fin 2) (Nat.add_sub_of_le ht)))\n    (FidelityAnticoherence.dickeIsometry t)ᴴ *\n      FidelityAnticoherence.partialTraceRight\n        ((FidelityAnticoherence.dickeIsometry n * ρ * (FidelityAnticoherence.dickeIsometry n)ᴴ).submatrix e e) *\n      FidelityAnticoherence.dickeIsometry t\n  else 0\n\n-- Equation (26) uses the positive matrix square root of the reduced state.\nnoncomputable def FidelityAnticoherence.anticoherence {n : ℕ} (t : ℕ)\n    (ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) : ℝ :=\n  open Classical MatrixOrder in\n  let traceSqrt := Complex.re (CFC.sqrt (FidelityAnticoherence.reducedState t ρ)).trace\n  (traceSqrt ^ 2 - 1) / (t : ℝ)\n\n/-- Tensor product of linear matrix maps in the matrix-unit bases.\n    This construction follows Alex Meiburg's Physlib implementation via TrureTuring. -/\nnoncomputable def FidelityAnticoherence.kron {A B C D R : Type*}\n    [Fintype A] [DecidableEq A] [Fintype B] [Fintype C] [Fintype D] [DecidableEq C]\n    [CommSemiring R]\n    (f : Matrix A A R →ₗ[R] Matrix B B R) (g : Matrix C C R →ₗ[R] Matrix D D R) :\n    Matrix (A × C) (A × C) R →ₗ[R] Matrix (B × D) (B × D) R :=\n  let tensorMatrix := LinearMap.toMatrix\n    (Module.Basis.tensorProduct (Matrix.stdBasis R A A) (Matrix.stdBasis R C C))\n    (Module.Basis.tensorProduct (Matrix.stdBasis R B B) (Matrix.stdBasis R D D))\n    (TensorProduct.map f g)\n  let reindexed := Matrix.reindex (Equiv.prodProdProdComm B B D D)\n    (Equiv.prodProdProdComm A A C C) tensorMatrix\n  Matrix.toLin (Matrix.stdBasis R (A × C) (A × C)) (Matrix.stdBasis R (B × D) (B × D)) reindexed\n\ndef FidelityAnticoherence.IsCovariantChannel {n : ℕ}\n    (φ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₗ[ℂ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) : Prop :=\n  (∀ k : ℕ, ∀ ⦃x : Matrix (Fin (n + 1) × Fin k) (Fin (n + 1) × Fin k) ℂ⦄, x.PosSemidef →\n    (FidelityAnticoherence.kron φ (LinearMap.id : Matrix (Fin k) (Fin k) ℂ →ₗ[ℂ]\n      Matrix (Fin k) (Fin k) ℂ) x).PosSemidef) ∧\n  (∀ x, (φ x).trace = x.trace) ∧\n  ∀ (u : Matrix.specialUnitaryGroup (Fin 2) ℂ)\n    (x : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ),\n    φ (FidelityAnticoherence.spinAction n u * x * (FidelityAnticoherence.spinAction n u)ᴴ) =\n      FidelityAnticoherence.spinAction n u * φ x * (FidelityAnticoherence.spinAction n u)ᴴ\n\n/-- Axiom (T4) for the fidelity-based total anticoherence candidate in Eq. (26). -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ t : ℕ, 1 ≤ t → t ≤ n →\n    ∀ φ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₗ[ℂ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ,\n      FidelityAnticoherence.IsCovariantChannel φ →\n    ∀ ρ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ,\n      ρ.PosSemidef → ρ.trace = 1 →\n        FidelityAnticoherence.anticoherence t ρ ≤ FidelityAnticoherence.anticoherence t (φ ρ)\n",
+    "state": "preparing",
+    "target_digest": "718d6d75221c48396d6d7c230891263e2c61548e059c03c971e1519a5f9cf85d"
+  },
+  "target_id": "proposition"
+}

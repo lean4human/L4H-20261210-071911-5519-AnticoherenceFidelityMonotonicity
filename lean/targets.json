@@ -24,6 +24,30 @@
           "value": "公理 $(\\mathrm{T4})$ 所问的是，在整个自旋系统上施加旋转协变噪声，能否降低由保留的量子比特算得的、基于保真度的总反相干性。"
         }
       },
+      "review": {
+        "boundary_cases": "The positive orders t = 1 and t = N are included. Rank-deficient density operators and pure as well as mixed states are included. The t > N fallback and t = 0 are outside the quantified domain.",
+        "correspondence": {
+          "conclusion": "The candidate is non-decreasing under every admitted channel, by the Lean inequality from the input candidate to the output candidate at the same t.",
+          "correspondence": "The README clauses anchor both the statement and assumptions exactly in the frozen bytes. The Dicke basis realizes the spin representation, and covariance for all matrices is equivalent to covariance for density operators by complex linearity.",
+          "definitions": "Eq. (1) defines the symmetric reduction and Eq. (25) gives squared fidelity to the reduced maximally mixed state. Eq. (26) gives the affine rescaling implemented via CFC.sqrt and the real trace.",
+          "hypotheses": "Definition 2 and Eqs. (7)–(8) impose covariant CPTP channels on the fixed spin-j sector and arbitrary density inputs. Footnote 2 gives 1 ≤ t ≤ N for mixed-state settings.",
+          "reviewer": "site-review-Uden43zQWD2Ut-shm-8FW760URVoCirmcTL1WuzbpyI",
+          "scope": "The question concerns the full total fidelity candidate and every admissible mixed-state order. The paper distinguishes it from the trace-distance question and the convex-roof quantum construction.",
+          "source_statement": "arXiv:2605.29436v1 § III.A.3 on p. 6 after Eq. (26) asks about (T4) for this candidate, as repeated in Proposition 7 on p. 7 and § VI on p. 14."
+        },
+        "dependencies": "The formal definitions use Mathlib matrices, linear maps, positive semidefiniteness, finite tensor product bases, and matrix continuous functional calculus. The source is the frozen arXiv v1 text and the same frozen README and Target.lean revision.",
+        "domains": "Positive integral N = 2j, all natural t in [1,N], complex matrices on the dimension-N+1 spin sector, and the dimension-t+1 symmetric reduced sector. Channels are complex-linear CPTP maps covariant under every single-qubit SU(2) rotation in its spin representation.",
+        "evidence": {
+          "audit_sha256": "b0699a9e6e3de350f06f6b0071e07ec6e6a5b5dbc5f8b7c92bc19aa6846caf05",
+          "owner_pull_request": 1,
+          "proposal_sha256": "21cce94bc52f126107d52ef4567dc3de6cb0b1ce8e3781627e24b95c928be47a"
+        },
+        "nonvacuity": "Every admissible sector has the normalized identity state and the identity channel. The numerator uses the positive square root of the reduction and denominator t is strictly positive.",
+        "preparer": "site-publication-6e82731b8703906d197b7f413bdfc1a444dc0abf",
+        "reviewer": "site-review-Uden43zQWD2Ut-shm-8FW760URVoCirmcTL1WuzbpyI",
+        "source_sha256": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a",
+        "target_digest": "718d6d75221c48396d6d7c230891263e2c61548e059c03c971e1519a5f9cf85d"
+      },
       "source": {
         "authors": [
           "Jérôme Denis",
@@ -37,7 +61,7 @@
         "revision": "6e82731b8703906d197b7f413bdfc1a444dc0abf",
         "sha256": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "718d6d75221c48396d6d7c230891263e2c61548e059c03c971e1519a5f9cf85d"
     }
   }
