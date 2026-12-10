@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For n = 1 this identification is the two-dimensional spin-one-half representation. Integer n = 0 admits no positive t and is outside the stated domain.",
+      "clause": "spin-domain",
+      "conclusion": "The ensuing inequalities use the same spin sector for the input state and channel output, as the manuscript and paper require.",
+      "definitions": "A Dicke column of weight r has binomial(n,r) equally weighted computational basis vectors with coefficient 1/sqrt(binomial(n,r)). Their disjoint supports and unit norms identify the n+1 spin basis with the full symmetric qubit subspace.",
+      "dependencies": "The construction uses finite bit strings, natural binomial coefficients and real square roots. For r ≤ n the binomial coefficient is positive, and the Dicke matrix is an isometry by orthonormality of these columns.",
+      "hypotheses": "The assumption n ≥ 1 selects exactly the sectors admitting an order 1 ≤ t ≤ n. The matrix variables are all operators on the fixed n+1-dimensional complex spin space.",
+      "nonvacuity": "Every positive n has an allowed order t = 1, a symmetric spin basis, and a trace-one positive density matrix.",
+      "quantifiers": "The outer binder ranges over every natural n with 1 ≤ n, corresponding to every positive integral N = 2j in the source.",
+      "scope_and_credit": "Paper § II.A, p. 2 lines 84–93 establishes the symmetric-qubit identification. The normalized Dicke coordinates in the target express that same space, with the trace-distance target acknowledged in its comments.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At t = n the discarded index is the unique empty bit string and the reduction returns the original spin state. At t = 1 the retained space has dimension two. The else branch lies outside the quantified order range.",
+      "clause": "state-reduction",
+      "conclusion": "The resulting operator has matrix indices Fin (t + 1) and represents exactly the reduced state on H_{t/2} used as the argument of fidelity.",
+      "definitions": "Embedding by V_n ρ V_n†, reindexing bit strings by Fin.appendEquiv, summing the diagonal over the discarded n−t sites, and compressing by V_t† and V_t implement the reduced symmetric state in Eq. (1).",
+      "dependencies": "The normalized Dicke isometries give the symmetric embeddings. The partial trace definition sums matrix elements with equal discarded indices, and tensor-factor permutation symmetry ensures support on the retained symmetric subspace.",
+      "hypotheses": "The bound t ≤ n makes Nat.add_sub_of_le available for the product-index splitting. Positive trace-one input guarantees a positive trace-one reduction supported on the symmetric t-qubit space.",
+      "nonvacuity": "Identity divided by n+1 and rank-one coherent projectors are valid full states; their reductions exist for each allowed t and retain trace one.",
+      "quantifiers": "The target binds every natural t with 1 ≤ t and t ≤ n and every spin density operator; this includes mixed states and all orders above n/2.",
+      "scope_and_credit": "Paper § II.A Eq. (1), p. 2, and § II.B footnote 2, p. 3, prescribe the full mixed-state order range. The source dossier records the same reduction convention in the related trace-distance formalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a rank-one reduced state the trace of its square root is one and the expression is zero. For the maximally mixed reduced state the trace is sqrt(t+1), giving one. Zero eigenvalues are permitted.",
+      "clause": "fidelity-candidate",
+      "conclusion": "The real-valued target definition is precisely the second expression for the total fidelity candidate in Eq. (26), including the squared trace and subtraction of one.",
+      "definitions": "With M_t = I/(t+1), squared Uhlmann fidelity equals (Tr sqrt(ρ_t))²/(t+1). The affine rescaling in Eq. (26) becomes (Tr sqrt(ρ_t) squared minus one) divided by t. CFC.sqrt gives the positive square root on positive matrices and the real part of its trace is that trace.",
+      "dependencies": "The identity for fidelity follows because the reference state is scalar and the reduced density operator is positive. The matrix-order continuous functional calculus of Mathlib supplies the square root; Lean elaboration remains for the protected server.",
+      "hypotheses": "The reduced density matrix is positive semidefinite, and t ≥ 1 makes the normalization denominator strictly positive. No invertibility of the reduced state is required.",
+      "nonvacuity": "The normalization is defined for every admissible t, including t = 1 and t = n, and the maximally mixed full state supplies a valid input.",
+      "quantifiers": "For each allowed n, t and spin density operator the candidate is evaluated on its t-qubit reduced density matrix.",
+      "scope_and_credit": "The authors define squared fidelity in Eq. (25) on p. 5 and the candidate in Eq. (26) on p. 6. The target implements their total candidate. Proposition 7 and Appendix A.7 establish its stated T1–T3 properties.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Rank-deficient and rank-one states are included by semidefinite positivity; mixed states of every possible rank are also included.",
+      "clause": "density-operator",
+      "conclusion": "The hypothesis combination selects precisely the physical states whose reduced positive matrix square root appears in both sides of the target inequality.",
+      "definitions": "Matrix.PosSemidef specifies the Hermitian positive semidefinite operator property. The complex-valued matrix trace equals one, the usual scalar normalization for a density operator.",
+      "dependencies": "Finite-dimensional spectral theory ensures a unique positive square root for positive matrices, including singular matrices. The definitions use Mathlib matrix order and trace.",
+      "hypotheses": "Both positivity and trace one are explicit hypotheses for the input. Complete positivity and trace preservation of the channel ensure the same properties of its output.",
+      "nonvacuity": "The normalized identity matrix satisfies positive semidefiniteness and trace one in every allowed positive-dimensional spin sector.",
+      "quantifiers": "The final state binder ranges over all complex (n+1)-by-(n+1) matrices; the two following implications select all density operators.",
+      "scope_and_credit": "The README expands the density space D(H_j) of paper § II.A and Definition 2. The mathematical assumptions are the standard density-operator conditions used there.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Ancillary dimension one gives ordinary positivity and dimension zero contributes only the trivial zero matrix case. The identity group element and identity channel satisfy the covariance equation, with both sides equal for every x.",
+      "clause": "covariant-channel",
+      "conclusion": "Every map admitted by the predicate is a covariant CPTP channel on the same fixed spin sector, and any such channel satisfies the predicate in these coordinates.",
+      "definitions": "Matrix-unit tensor bases and the product reindexing in kron implement Φ ⊗ id on the product matrix algebra. The spin action is V_n† u^{⊗n} V_n for u a special unitary two-by-two matrix. The channel predicate conjoins complete positivity, trace preservation, and commuting with conjugation.",
+      "dependencies": "The symmetric action constructed from the Dicke isometry is the spin-N/2 representation. Tensor products of linear maps and their matrix-unit basis reindexing describe the standard finite-dimensional definition of complete positivity.",
+      "hypotheses": "The quantification over ancillary positive matrices is the complete positivity condition; preservation of trace holds for every matrix. Covariance in Eq. (7) on density operators extends to all operators by complex linearity, since Hermitian matrices are real spans of positive normalized matrices and every complex matrix is a complex linear combination of Hermitian ones.",
+      "nonvacuity": "The identity linear endomorphism is completely positive, preserves every trace, and commutes with every spin conjugation, so each spin sector admits a channel.",
+      "quantifiers": "All complex-linear endomorphisms of the spin matrix algebra are considered, with positivity required after tensoring with identity for every finite ancillary dimension k and covariance required for every u and every matrix x.",
+      "scope_and_credit": "Paper Definition 2, p. 3, Eq. (7), requires every SU(2)-covariant CPTP map. The target credits the related TrureTuring channel construction and Alex Meiburg’s Physlib implementation for its tensor-map encoding.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both equality and strict increase satisfy the target. The t = n case and every order below n are retained, and a decrease at any one allowed spin, order, channel and density state would disprove the universal claim.",
+      "clause": "T4-monotonicity",
+      "conclusion": "The displayed manuscript inequality A(Φ(ρ)) ≥ A(ρ) is textually reversed into the equivalent Lean order anticoherence t ρ ≤ anticoherence t (φ ρ), preserving the intended non-decreasing direction.",
+      "definitions": "Both sides apply the same fidelity-based total candidate to their respective full state through the same symmetric t-qubit reduction and Eq. (26) normalization.",
+      "dependencies": "This clause combines the Dicke spin-action and reduction definitions, the completely positive trace-preserving covariance condition and the real expression of Eq. (26). Its verification as a theorem awaits a solution.",
+      "hypotheses": "The only substantive hypotheses are the admissible spin and order, the channel predicate and density conditions stated in the README. In particular no pure-state restriction or additional induced reduced-channel assumption occurs.",
+      "nonvacuity": "For every allowed spin and order the identity channel and normalized identity state give a well-defined equality instance; the remaining universal instances make the question substantive.",
+      "quantifiers": "The Lean proposition universally binds n ≥ 1, 1 ≤ t ≤ n, every complex-linear covariant CPTP endomorphism φ, and every positive semidefinite trace-one input ρ.",
+      "scope_and_credit": "The paper leaves precisely this total fidelity monotonicity open in § III.A.3, p. 6, and Proposition 7, p. 7, with numerical evidence reiterated in § VI. The related trace-distance refutation concerns a different candidate and the convex-roof quantum quantity has its own axioms.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "21cce94bc52f126107d52ef4567dc3de6cb0b1ce8e3781627e24b95c928be47a",
+  "repository": "lean4human/L4H-20261210-071911-5519-AnticoherenceFidelityMonotonicity",
+  "reviewer_operation": "site-review-Uden43zQWD2Ut-shm-8FW760URVoCirmcTL1WuzbpyI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I independently read the cited definitions, order footnote, equations, open-question paragraph, Proposition 7, conclusion and Appendix A.7 of arXiv:2605.29436v1. The frozen README reproduces the decoded English publication and the Chinese translation expresses the same quantifiers, domains, reduction, squared-fidelity expression, covariance equation and inequality. The exact frozen Lean bytes account for all these mathematical clauses, including complete positivity and all mixed-state orders. The trace-distance question and the fixed-purity maximum-order question have separate registered coordinates. Proposition 7 and Appendix A.7 establish T1–T3 for the total candidate and quantum-side properties, leaving T4 open. The dossier records the team trace-distance refutation for its own distinct candidate. The present source review supports the complete T4 target for the total fidelity candidate.",
+  "source_digest": "f4c5fe9cd4775e13b4865247fa508b18e0de9dedbd5f94fee8820ec3a0161c9a",
+  "target_id": "proposition"
+}
